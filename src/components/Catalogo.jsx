@@ -1,19 +1,20 @@
-import { useContext, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import Card from "./Card";
 import { useParams } from "react-router-dom";
-import { CartContext } from "./context/CartContext";
 import SinProductos from "./SinProductos";
+import { useSelector } from "react-redux";
 
 const Catalogo = () => {
-    const {productos, cantidadProductos} = useContext(CartContext);
+    const productos = useSelector(state => state.products.productos);    
+    const cantidadProductos = useSelector(state => state.products.total);
     const [items, setItems] = useState(productos);
     const {id} = useParams();
 
-    useEffect(() => {
+    useEffect(() => {        
         setItems(id ? productos.filter(item => item.categoria == id) : productos);
     }, [productos, id])
 
-    if (cantidadProductos() == 0) {
+    if (cantidadProductos == 0) {
        return (
             <SinProductos />
        )

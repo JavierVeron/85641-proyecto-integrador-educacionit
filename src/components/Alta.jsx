@@ -1,9 +1,14 @@
-import { useContext, useEffect, useState } from "react";
-import { CartContext } from "./context/CartContext";
+import { useEffect, useState } from "react";
 import SinProductos from "./SinProductos";
+import { useDispatch, useSelector } from "react-redux";
+import { AGREGAR_PRODUCTO_ACTION, EDITAR_PRODUCTO_ACTION, ELIMINAR_PRODUCTO_ACTION, OBTENER_PRODUCTO_ACTION } from "./redux/actions/ProductAcions";
 
 const Alta = () => {
-    const {productos, obtenerProducto, agregarProducto, editarProducto, eliminarProducto, cantidadProductos} = useContext(CartContext);
+    //const {productos, obtenerProducto, agregarProducto, editarProducto, eliminarProducto, cantidadProductos} = useContext(CartContext);
+    const productos = useSelector(state => state.products.productos);
+    let producto = useSelector(state => state.products.producto);
+    const cantidadProductos = useSelector(state => state.products.total);
+    const dispatch = useDispatch();
     const [nombre, setNombre] = useState("SE1HSS-SK-3TS");
     const [precio, setPrecio] = useState(695000);
     const [stock, setStock] = useState(1);
@@ -16,12 +21,28 @@ const Alta = () => {
     const [idProducto, setIdProducto] = useState(0);
     const [habilitado, setHabilitado] = useState(false);
 
+    const obtenerProducto = (id) => {
+        dispatch(OBTENER_PRODUCTO_ACTION(id));
+    }
+
+    const agregarProducto = (producto) => {        
+        dispatch(AGREGAR_PRODUCTO_ACTION(producto));
+    }
+
+    const editarProducto = (id, producto) => {    
+        dispatch(EDITAR_PRODUCTO_ACTION(id, producto));
+    }
+
+    const eliminarProducto = (id) => {
+        dispatch(ELIMINAR_PRODUCTO_ACTION(id));
+    }
+
     useEffect(() => {
         setHabilitado((nombre != "" && precio != "" && stock != "" && marca != "" && categoria != "" && detalles != "" && foto != "") ? true : false);
     })
 
     const obtenerProductoAlta = (id) => {
-        const producto = obtenerProducto(id);
+        obtenerProducto(id);        
         setNombre(producto.nombre);
         setPrecio(producto.precio);
         setStock(producto.stock);
@@ -42,6 +63,8 @@ const Alta = () => {
 
     const editarProductoAlta = () => {
         const productoActualizado = {nombre, precio, stock, marca, categoria, detalles, foto, envio};
+        console.log(idProducto, productoActualizado);
+        
         editarProducto(idProducto, productoActualizado);
         setModoEdicion(false);
         setIdProducto(0);
@@ -118,7 +141,7 @@ const Alta = () => {
                     </form>
                 </div>
             </div>
-            {cantidadProductos() > 0 ? <div className="row my-10">
+            {cantidadProductos > 0 ? <div className="row my-10">
                 <div className="col">
                     <table className="table">
                         <thead>
@@ -128,6 +151,7 @@ const Alta = () => {
                             <th scope="col">Precio</th>
                             <th scope="col">Marca</th>
                             <th scope="col">Categoría</th>
+                            <th scope="col">Stock</th>
                             <th scope="col">Envío</th>
                             <th scope="col">&nbsp;</th>
                             </tr>
@@ -141,6 +165,7 @@ const Alta = () => {
                                         <td className="align-middle">${item.precio}</td>
                                         <td className="align-middle">{item.marca}</td>
                                         <td className="align-middle">{item.categoria}</td>
+                                        <td className="align-middle">{item.stock}</td>
                                         <td className="align-middle">{item.envio && <b>Gratis</b>}</td>
                                         <td className="align-middle text-end">
                                             <button className="btn-outline btn-sm theme-inverse fw-bold mx-1" disabled={(modoEdicion && item.id) != idProducto ? true : false} onClick={() => {obtenerProductoAlta(item.id)}}>Editar</button>

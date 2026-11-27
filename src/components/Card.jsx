@@ -1,8 +1,12 @@
-import { useContext } from "react"
-import { CartContext } from "./context/CartContext"
+import { useDispatch } from "react-redux";
+import { AGREGAR_PRODUCTO_CARRITO_ACTION } from "./redux/actions/CartActions";
 
 const Card = ({item}) => {
-    const {agregarProductoCarrito} = useContext(CartContext);
+    const dispatch = useDispatch();
+
+    const agregarProductoCarrito = (id) => {
+        dispatch(AGREGAR_PRODUCTO_CARRITO_ACTION(id));
+    }
 
     return (
         <section className="card">
