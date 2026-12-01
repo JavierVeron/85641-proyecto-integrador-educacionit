@@ -7,9 +7,9 @@ const Card = ({item}) => {
     const dispatch = useDispatch();
     const {mostrarToast} = useContext(ModalContext);
 
-    const agregarProductoCarrito = (id) => {
-        dispatch(AGREGAR_PRODUCTO_CARRITO_ACTION(id));
-        mostrarToast("OK", "Se agregó al Carrito el Producto #" + id);
+    const agregarProductoCarrito = (producto) => {
+        dispatch(AGREGAR_PRODUCTO_CARRITO_ACTION(producto));
+        mostrarToast("OK", "Se agregó al Carrito el Producto #" + producto.id);
     }
 
     return (
@@ -20,7 +20,7 @@ const Card = ({item}) => {
                 <p className="card-text">{item.detalles.substring(0, 70) + "..."}</p>
                 <p className="card-text fw-bold">${item.precio}</p>
                 <div className="text-center">
-                    <button className="btn-solid theme-inverse fw-bold" onClick={() => {agregarProductoCarrito(item.id)}}>Agregar</button>
+                    <button className="btn-solid theme-inverse fw-bold" onClick={() => {agregarProductoCarrito(item)}}>Agregar</button>
                 </div>
             </div>
         </section>

@@ -1,64 +1,69 @@
-import { AGREGAR_PRODUCTO, EDITAR_PRODUCTO, ELIMINAR_PRODUCTO, OBTENER_PRODUCTO, OBTENER_PRODUCTOS } from "../types/ProductTypes"
-import CursoJSON from "../../../assets/productos.json"
+import {
+    AGREGAR_PRODUCTO_EXITO,
+    EDITAR_PRODUCTO_EXITO,
+    ELIMINAR_PRODUCTO_EXITO,
+    OBTENER_PRODUCTO_EXITO,
+    OBTENER_PRODUCTOS_EXITO,
+    PRODUCTO_ERROR
+} from "../types/ProductTypes"
 
 const initialState = {
-    productos:CursoJSON,
+    productos:[],
     producto:{},
-    total:CursoJSON.length
+    total:0,
+    error:null
 }
 
 const ProductReducer = (state=initialState, action) => {
-    let id, producto;
+    let productos;
 
     switch (action.type) {
-        case OBTENER_PRODUCTOS:
+        case OBTENER_PRODUCTOS_EXITO:
             return {
-                ...state
+                ...state,
+                productos:action.payload,
+                total:action.payload.length,
+                error:null
             }
-        case OBTENER_PRODUCTO:            
-            id = action.payload;            
-            state.producto = state.productos.find(item => item.id == id);            
+        case OBTENER_PRODUCTO_EXITO:
+            return {
+                ...state,
+                producto:action.payload,
+                error:null
+            }
+        case AGREGAR_PRODUCTO_EXITO:
+            productos = [...state.productos, action.payload];
+            console.log("El Producto #" + action.payload.id + " se agregó correctamente!");
 
             return {
-                ...state
+                ...state,
+                productos,
+                total:productos.length,
+                error:null
             }
-        case AGREGAR_PRODUCTO:
-            id = state.productos.length + 1;            
-            producto = {id, ...action.payload};            
-            state.productos = [...state.productos, producto];
-            state.total = state.productos.length;
-            console.log("El Producto #" + id + " se agregó correctamente!");
+        case EDITAR_PRODUCTO_EXITO:
+            productos = state.productos.map(item => item.id == action.payload.id ? action.payload : item);
+            console.log("Se actualizó el Producto #" + action.payload.id);
 
             return {
-                ...state
+                ...state,
+                productos,
+                error:null
             }
-        case EDITAR_PRODUCTO:
-            id = action.payload.id;
-            const productoActualizado = action.payload.producto;            
-            producto = state.productos.find(item => item.id == id);
-            producto.nombre = productoActualizado.nombre;
-            producto.precio = productoActualizado.precio;
-            producto.stock = productoActualizado.stock;
-            producto.marca = productoActualizado.marca;
-            producto.categoria = productoActualizado.categoria;
-            producto.detalles = productoActualizado.detalles;
-            producto.foto = productoActualizado.foto;
-            producto.envio = productoActualizado.envio;
-            state.productos = [...state.productos];
-            console.log("Se actualizó el Producto #" + id);
+        case ELIMINAR_PRODUCTO_EXITO:
+            productos = state.productos.filter(item => item.id != action.payload);
+            console.log("Se eliminó el Producto #" + action.payload);
 
             return {
-                ...state
+                ...state,
+                productos,
+                total:productos.length,
+                error:null
             }
-        case ELIMINAR_PRODUCTO:
-            id = action.payload;
-            const productosActualizados = state.productos.filter(item => item.id != id);            
-            state.productos = productosActualizados;
-            state.total = state.productos.length;
-            console.log("Se eliminó el Producto #" + id);
-
+        case PRODUCTO_ERROR:
             return {
-                ...state
+                ...state,
+                error:action.payload
             }
         default:
             return state;

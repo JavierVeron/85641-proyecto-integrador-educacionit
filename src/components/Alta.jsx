@@ -7,7 +7,6 @@ import Swal from "sweetalert2";
 
 const Alta = () => {
     const productos = useSelector(state => state.products.productos);
-    let producto = useSelector(state => state.products.producto);
     const cantidadProductos = useSelector(state => state.products.total);
     const dispatch = useDispatch();
     const [nombre, setNombre] = useState("SE1HSS-SK-3TS");
@@ -43,7 +42,8 @@ const Alta = () => {
     })
 
     const obtenerProductoAlta = (id) => {
-        obtenerProducto(id);        
+        obtenerProducto(id);
+        const producto = productos.find(item => item.id == id);
         setNombre(producto.nombre);
         setPrecio(producto.precio);
         setStock(producto.stock);

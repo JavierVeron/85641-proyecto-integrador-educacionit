@@ -1,28 +1,38 @@
-import { useContext, useEffect, useState } from "react";
-import { CartContext } from "./context/CartContext";
+import { useEffect, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { GUARDAR_PEDIDO_ACTION, LIMPIAR_PEDIDO_ACTION } from "./redux/actions/CartActions";
 import SinProductos from "./SinProductos";
 import { Link } from "react-router-dom";
 
 const Checkout = () => {
-    const {carrito, cantidadProductosCarrito, sumaProductosCarrito, guardarPedidoCarrito} = useContext(CartContext);
+    const carrito = useSelector(state => state.cart.carrito);
+    const cantidadProductosCarrito = useSelector(state => state.cart.total);
+    const sumaProductosCarrito = useSelector(state => state.cart.suma);
+    const idPedido = useSelector(state => state.cart.idPedido);
+    const dispatch = useDispatch();
     const [nombre, setNombre] = useState("");
     const [email, setEmail] = useState("");
     const [telefono, setTelefono] = useState("");
     const [habilitado, setHabilitado] = useState(false);
-    const [idPedido, setIdPedido] = useState(0);
 
-    useEffect(() => {        
+    useEffect(() => {
         setHabilitado((nombre != "" && email != "") ? true : false);
     })
 
-    const guardarPedido = async () => {
+    useEffect(() => {
+        return () => {
+            dispatch(LIMPIAR_PEDIDO_ACTION());
+        }
+    }, [dispatch])
+
+    const guardarPedido = () => {
         const comprador = {nombre, email, telefono};
         const productos = carrito.map(item => ({id:item.id, nombre:item.nombre, precio:item.precio, cantidad:item.cantidad}));
         const fechaActual = new Date(); // DD-MM-AAAA HH:II
         const fecha = `${fechaActual.getDate()}-${fechaActual.getMonth()+1}-${fechaActual.getFullYear()} ${fechaActual.getHours()}:${fechaActual.getMinutes()}:${fechaActual.getSeconds()}`;
-        const total = sumaProductosCarrito();
+        const total = sumaProductosCarrito;
         const pedido = {comprador, productos, total, fecha};
-        setIdPedido(await guardarPedidoCarrito(pedido));
+        dispatch(GUARDAR_PEDIDO_ACTION(pedido));
     }
 
     if (idPedido) {
@@ -47,7 +57,7 @@ const Checkout = () => {
         )
     }
 
-    if (cantidadProductosCarrito() == 0) {
+    if (cantidadProductosCarrito == 0) {
         return (
             <SinProductos />
         )
@@ -98,7 +108,7 @@ const Checkout = () => {
                             }
                             <tr>
                                 <td colSpan={4}><b>Total a Pagar</b></td>
-                                <td><b>${sumaProductosCarrito()}</b></td>
+                                <td><b>${sumaProductosCarrito}</b></td>
                             </tr>
                         </tbody>
                     </table>
