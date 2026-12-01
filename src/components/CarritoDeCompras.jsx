@@ -1,16 +1,31 @@
-import { useContext, useEffect } from "react";
-import { CartContext } from "./context/CartContext";
 import SinProductos from "./SinProductos";
 import { Link } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
+import { DECREMENTAR_ITEM_CARRITO_ACTION, ELIMINAR_PRODUCTO_CARRITO_ACTION, INCREMENTAR_ITEM_CARRITO_ACTION, VACIAR_CARRITO_ACTION } from "./redux/actions/CartActions";
 
 const CarritoDeCompras = () => {
-    const {carrito, eliminarProductoCarrito, vaciarCarrito, cantidadProductosCarrito, sumaProductosCarrito, incrementarItemCarrito, decrementarItemCarrito} = useContext(CartContext);
+    const carrito = useSelector(state => state.cart.carrito);
+    const cantidadProductosCarrito = useSelector(state => state.cart.total);
+    const sumaProductosCarrito = useSelector(state => state.cart.suma);
+    const dispatch = useDispatch();
 
-    useEffect(() => {
+    const eliminarProductoCarrito = (id) => {
+        dispatch(ELIMINAR_PRODUCTO_CARRITO_ACTION(id));
+    }
 
-    })
+    const vaciarCarrito = () => {
+        dispatch(VACIAR_CARRITO_ACTION);
+    }
 
-    if (cantidadProductosCarrito() == 0) {
+    const incrementarItemCarrito = (id) => {        
+        dispatch(INCREMENTAR_ITEM_CARRITO_ACTION(id));
+    }
+
+    const decrementarItemCarrito = (id) => {
+        dispatch(DECREMENTAR_ITEM_CARRITO_ACTION(id));
+    }
+
+    if (cantidadProductosCarrito == 0) {
         return (
             <SinProductos />
         )
@@ -48,7 +63,7 @@ const CarritoDeCompras = () => {
                             }
                             <tr>
                                 <td colSpan={5}><b>Total a Pagar</b></td>
-                                <td><b>${sumaProductosCarrito()}</b></td>
+                                <td><b>${sumaProductosCarrito}</b></td>
                                 <td className="text-end"><Link to={"/checkout"} className="btn-solid btn-sm theme-inverse fw-bold">Checkout</Link></td>
                             </tr>
                         </tbody>
