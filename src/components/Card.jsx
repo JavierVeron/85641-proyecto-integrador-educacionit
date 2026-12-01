@@ -1,11 +1,15 @@
 import { useDispatch } from "react-redux";
 import { AGREGAR_PRODUCTO_CARRITO_ACTION } from "./redux/actions/CartActions";
+import { useContext } from "react";
+import { ModalContext } from "./context/ModalContext";
 
 const Card = ({item}) => {
     const dispatch = useDispatch();
+    const {mostrarToast} = useContext(ModalContext);
 
     const agregarProductoCarrito = (id) => {
         dispatch(AGREGAR_PRODUCTO_CARRITO_ACTION(id));
+        mostrarToast("OK", "Se agregó al Carrito el Producto #" + id);
     }
 
     return (

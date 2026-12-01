@@ -2,9 +2,10 @@ import { useEffect, useState } from "react";
 import SinProductos from "./SinProductos";
 import { useDispatch, useSelector } from "react-redux";
 import { AGREGAR_PRODUCTO_ACTION, EDITAR_PRODUCTO_ACTION, ELIMINAR_PRODUCTO_ACTION, OBTENER_PRODUCTO_ACTION } from "./redux/actions/ProductAcions";
+import Swal from "sweetalert2";
+
 
 const Alta = () => {
-    //const {productos, obtenerProducto, agregarProducto, editarProducto, eliminarProducto, cantidadProductos} = useContext(CartContext);
     const productos = useSelector(state => state.products.productos);
     let producto = useSelector(state => state.products.producto);
     const cantidadProductos = useSelector(state => state.products.total);
@@ -76,12 +77,16 @@ const Alta = () => {
         console.log("Se canceló la Edicición del Producto #" + idProducto);
     }
 
-    const eliminarProductoAlta = (id) => {
-        const pregunta = confirm("Desea eliminar el Producto #" + id + "?");
-
-        if (pregunta) {
-            eliminarProducto(id);
-        }
+    const eliminarProductoAlta = async (id) => {
+        Swal.fire({
+            title: "Desea eliminar el Producto #" + id + "?",
+            showCancelButton: true,
+            confirmButtonText: "Aceptar",
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    eliminarProducto(id);
+                }
+            });
     }
 
     const vaciarCampos = () => {

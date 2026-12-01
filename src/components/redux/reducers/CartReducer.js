@@ -28,7 +28,9 @@ const CartReducer = (state = initialState(), action) => {
             producto = state.carrito.find(item => item.id == id);
 
             if (producto) {
-                producto.cantidad++;
+                if (producto.cantidad < producto.stock) {
+                    producto.cantidad++;
+                }
             } else {
                 producto = CursoJSON.find(item => item.id == id);
                 producto.cantidad = 1;
@@ -38,7 +40,6 @@ const CartReducer = (state = initialState(), action) => {
             state.total = state.carrito.reduce((acum, item) => acum += item.cantidad, 0);
             state.suma = state.carrito.reduce((acum, item) => acum += item.cantidad * item.precio, 0);
             guardarLS(state.carrito);
-            console.log("Se agregó al Carrito el Producto #" + id);
 
             return {
                 ...state
@@ -56,6 +57,8 @@ const CartReducer = (state = initialState(), action) => {
             }
         case VACIAR_CARRITO:
             state.carrito = [];
+            state.total = 0;
+            state.suma = 0;
             guardarLS(state.carrito);
             console.log("Se vació el Carrito!");
 
