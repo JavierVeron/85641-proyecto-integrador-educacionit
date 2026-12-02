@@ -1,4 +1,5 @@
 import SinProductos from "./SinProductos";
+import useNotificacion from "./hooks/useNotificacion";
 import { Link } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { DECREMENTAR_ITEM_CARRITO_ACTION, ELIMINAR_PRODUCTO_CARRITO_ACTION, INCREMENTAR_ITEM_CARRITO_ACTION, VACIAR_CARRITO_ACTION } from "./redux/actions/CartActions";
@@ -7,7 +8,9 @@ const CarritoDeCompras = () => {
     const carrito = useSelector(state => state.cart.carrito);
     const cantidadProductosCarrito = useSelector(state => state.cart.total);
     const sumaProductosCarrito = useSelector(state => state.cart.suma);
+    const notificacion = useSelector(state => state.cart.notificacion);
     const dispatch = useDispatch();
+    useNotificacion(notificacion);
 
     const eliminarProductoCarrito = (id) => {
         dispatch(ELIMINAR_PRODUCTO_CARRITO_ACTION(id));

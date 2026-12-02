@@ -11,7 +11,8 @@ const initialState = {
     productos:[],
     producto:{},
     total:0,
-    error:null
+    error:null,
+    notificacion:null
 }
 
 const ProductReducer = (state=initialState, action) => {
@@ -33,37 +34,38 @@ const ProductReducer = (state=initialState, action) => {
             }
         case AGREGAR_PRODUCTO_EXITO:
             productos = [...state.productos, action.payload];
-            console.log("El Producto #" + action.payload.id + " se agregó correctamente!");
 
             return {
                 ...state,
                 productos,
                 total:productos.length,
-                error:null
+                error:null,
+                notificacion:{tipo:"OK", mensaje:"El Producto #" + action.payload.id + " se agregó correctamente!"}
             }
         case EDITAR_PRODUCTO_EXITO:
             productos = state.productos.map(item => item.id == action.payload.id ? action.payload : item);
-            console.log("Se actualizó el Producto #" + action.payload.id);
 
             return {
                 ...state,
                 productos,
-                error:null
+                error:null,
+                notificacion:{tipo:"OK", mensaje:"Se actualizó el Producto #" + action.payload.id}
             }
         case ELIMINAR_PRODUCTO_EXITO:
             productos = state.productos.filter(item => item.id != action.payload);
-            console.log("Se eliminó el Producto #" + action.payload);
 
             return {
                 ...state,
                 productos,
                 total:productos.length,
-                error:null
+                error:null,
+                notificacion:{tipo:"OK", mensaje:"Se eliminó el Producto #" + action.payload}
             }
         case PRODUCTO_ERROR:
             return {
                 ...state,
-                error:action.payload
+                error:action.payload,
+                notificacion:{tipo:"ERROR", mensaje:"Error: " + action.payload}
             }
         default:
             return state;

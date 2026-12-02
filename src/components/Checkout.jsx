@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { GUARDAR_PEDIDO_ACTION, LIMPIAR_PEDIDO_ACTION } from "./redux/actions/CartActions";
 import SinProductos from "./SinProductos";
+import useNotificacion from "./hooks/useNotificacion";
 import { Link } from "react-router-dom";
 
 const Checkout = () => {
@@ -9,7 +10,9 @@ const Checkout = () => {
     const cantidadProductosCarrito = useSelector(state => state.cart.total);
     const sumaProductosCarrito = useSelector(state => state.cart.suma);
     const idPedido = useSelector(state => state.cart.idPedido);
+    const notificacion = useSelector(state => state.cart.notificacion);
     const dispatch = useDispatch();
+    useNotificacion(notificacion);
     const [nombre, setNombre] = useState("");
     const [email, setEmail] = useState("");
     const [telefono, setTelefono] = useState("");

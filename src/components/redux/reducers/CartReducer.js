@@ -16,12 +16,13 @@ const initialState = () => {
         total:carrito.reduce((acum, item) => acum += item.cantidad, 0),
         suma:carrito.reduce((acum, item) => acum += item.cantidad * item.precio, 0),
         idPedido:0,
-        errorPedido:null
+        errorPedido:null,
+        notificacion:null
     }
 }
 
 const CartReducer = (state = initialState(), action) => {
-    let id, producto;
+    let id, producto, notificacion;
 
     switch(action.type) {
         case AGREGAR_PRODUCTO_CARRITO:
@@ -53,25 +54,29 @@ const CartReducer = (state = initialState(), action) => {
             guardarLS(state.carrito);
 
             return {
-                ...state
+                ...state,
+                notificacion:{tipo:"OK", mensaje:"Se eliminó del Carrito el Producto #" + id}
             }
         case VACIAR_CARRITO:
             state.carrito = [];
             state.total = 0;
             state.suma = 0;
             guardarLS(state.carrito);
-            console.log("Se vació el Carrito!");
 
             return {
-                ...state
+                ...state,
+                notificacion:{tipo:"OK", mensaje:"Se vació el Carrito!"}
             }
         case INCREMENTAR_ITEM_CARRITO:
             id = action.payload;
-            producto = state.carrito.find(item => item.id == id);    
-            
+            producto = state.carrito.find(item => item.id == id);
+            notificacion = state.notificacion;
+
             if (producto.cantidad < producto.stock) {
-                console.log("Se incrementó el Stock!");
                 producto.cantidad++;
+                notificacion = {tipo:"OK", mensaje:"Se incrementó la cantidad del Producto #" + id};
+            } else {
+                notificacion = {tipo:"AVISO", mensaje:"No hay más stock del Producto #" + id};
             }
 
             state.total = state.carrito.reduce((acum, item) => acum += item.cantidad, 0);
@@ -79,15 +84,18 @@ const CartReducer = (state = initialState(), action) => {
             guardarLS(state.carrito);
 
             return {
-                ...state
+                ...state,
+                notificacion
             }
         case DECREMENTAR_ITEM_CARRITO:
             id = action.payload; //4
             producto = state.carrito.find(item => item.id == id);
 
+            notificacion = state.notificacion;
+
             if (producto.cantidad > 1) {
-                console.log("Se decrementó el Stock!");
                 producto.cantidad--;
+                notificacion = {tipo:"OK", mensaje:"Se decrementó la cantidad del Producto #" + id};
             }
 
             state.total = state.carrito.reduce((acum, item) => acum += item.cantidad, 0);
@@ -95,23 +103,25 @@ const CartReducer = (state = initialState(), action) => {
             guardarLS(state.carrito);
 
             return {
-                ...state
+                ...state,
+                notificacion
             }
         case GUARDAR_PEDIDO_EXITO:
             guardarLS([]);
-            console.log("El pedido #" + action.payload.id + " se realizó correctamente!");
 
             return {
                 carrito:[],
                 total:0,
                 suma:0,
                 idPedido:action.payload.id,
-                errorPedido:null
+                errorPedido:null,
+                notificacion:{tipo:"OK", mensaje:"El pedido #" + action.payload.id + " se realizó correctamente!"}
             }
         case GUARDAR_PEDIDO_ERROR:
             return {
                 ...state,
-                errorPedido:action.payload
+                errorPedido:action.payload,
+                notificacion:{tipo:"ERROR", mensaje:"No se pudo guardar el pedido: " + action.payload}
             }
         case LIMPIAR_PEDIDO:
             return {

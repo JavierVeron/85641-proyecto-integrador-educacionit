@@ -3,12 +3,18 @@ import SinProductos from "./SinProductos";
 import { useDispatch, useSelector } from "react-redux";
 import { AGREGAR_PRODUCTO_ACTION, EDITAR_PRODUCTO_ACTION, ELIMINAR_PRODUCTO_ACTION, OBTENER_PRODUCTO_ACTION } from "./redux/actions/ProductAcions";
 import Swal from "sweetalert2";
+import useNotificacion from "./hooks/useNotificacion";
+import { useContext } from "react";
+import { ModalContext } from "./context/ModalContext";
 
 
 const Alta = () => {
     const productos = useSelector(state => state.products.productos);
     const cantidadProductos = useSelector(state => state.products.total);
+    const notificacion = useSelector(state => state.products.notificacion);
     const dispatch = useDispatch();
+    const {mostrarToast} = useContext(ModalContext);
+    useNotificacion(notificacion);
     const [nombre, setNombre] = useState("SE1HSS-SK-3TS");
     const [precio, setPrecio] = useState(695000);
     const [stock, setStock] = useState(1);
@@ -64,8 +70,6 @@ const Alta = () => {
 
     const editarProductoAlta = () => {
         const productoActualizado = {nombre, precio, stock, marca, categoria, detalles, foto, envio};
-        console.log(idProducto, productoActualizado);
-        
         editarProducto(idProducto, productoActualizado);
         setModoEdicion(false);
         setIdProducto(0);
@@ -74,7 +78,7 @@ const Alta = () => {
     const cancelarEdicionAlta = () => {
         setModoEdicion(false);
         setIdProducto(0);
-        console.log("Se canceló la Edicición del Producto #" + idProducto);
+        mostrarToast("AVISO", "Se canceló la Edición del Producto #" + idProducto);
     }
 
     const eliminarProductoAlta = async (id) => {
